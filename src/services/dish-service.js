@@ -75,6 +75,20 @@ export async function updateDish(id, updatedData) {
     throw error;
   }
 
+  const hasDuplicate = dishes.some((dish) => {
+    return (
+      dish.id !== id &&
+      dish.name.toLowerCase() === updatedData.name.toLowerCase() &&
+      dish.category.toLowerCase() === updatedData.category.toLowerCase()
+    );
+  });
+
+  if (hasDuplicate) {
+    const error = new Error("Já existe outro prato com esse nome e categoria.");
+    error.statusCode = 400;
+    throw error;
+  }
+
   const updatedDish = {
     ...dishFound,
     ...updatedData,
