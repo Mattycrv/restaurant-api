@@ -12,14 +12,9 @@ export async function createDish(dish) {
     throw error;
   }
 
-  const existingDish = dishes.find((element) => {
-    return (
-      element.name.toLowerCase() === dish.name.toLowerCase() &&
-      element.category.toLowerCase() === dish.category.toLowerCase()
-    );
-  });
+  const hasDuplicate = checkDuplicateDish(dishes, dish);
 
-  if (existingDish) {
+  if (hasDuplicate) {
     const error = new Error("Este prato já está cadastrado.");
     error.statusCode = 400;
     throw error;
@@ -75,13 +70,7 @@ export async function updateDish(id, updatedData) {
     throw error;
   }
 
-  const hasDuplicate = dishes.some((dish) => {
-    return (
-      dish.id !== id &&
-      dish.name.toLowerCase() === updatedData.name.toLowerCase() &&
-      dish.category.toLowerCase() === updatedData.category.toLowerCase()
-    );
-  });
+  const hasDuplicate = checkDuplicateDish(dishes, updatedData, id);
 
   if (hasDuplicate) {
     const error = new Error("Já existe outro prato com esse nome e categoria.");
@@ -112,4 +101,16 @@ export async function deleteDish(id) {
   await saveDishes(newDishesList);
 
   return newDishesList;
+}
+
+function checkDuplicateDish(dishes, dishData, ignoredId = null) {
+  const hasDuplicate = dishes.some((dish) => {
+    return (
+      dish.id !== ignoredId &&
+      dish.name.toLowerCase() === dishData.name.toLowerCase() &&
+      dish.category.toLowerCase() === dishData.category.toLowerCase()
+    );
+  });
+
+  return hasDuplicate;
 }
